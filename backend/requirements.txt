@@ -1,0 +1,11 @@
+fastapi==0.165.0
+uvicorn[standard]
+sqlalchemy==2.1.9
+psycopg[binary]==3.3.9
+pydantic[email]
+pydantic-settings
+pyjwt
+bcrypt
+# dev / test
+pytest
+httpx
