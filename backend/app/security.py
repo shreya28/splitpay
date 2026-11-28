@@ -96,8 +96,10 @@ class RateLimiter:
         self._hits.clear()
 
     def __call__(self, request: Request) -> None:
-        limit = get_settings().auth_rate_limit_per_minute
-        key = request.client.host if request.client else "unknown"
+        settings = get_settings()
+        limit = settings.auth_rate_limit_per_minute
+        forwarded = request.headers.get("x-forwarded-for", "") if settings.trust_proxy_headers else ""
+        key = forwarded.split(",")[0].strip() or (request.client.host if request.client else "unknown")
         now = time.monotonic()
         hits = self._hits[key]
         while hits and now - hits[0] > 60:

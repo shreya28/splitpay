@@ -17,10 +17,23 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
     # Auth endpoints: max attempts per client IP per minute.
     auth_rate_limit_per_minute: int = 10
+    # Behind a proxy (Vercel), take the client IP from X-Forwarded-For. Only enable behind a proxy you trust.
+    trust_proxy_headers: bool = False
+    # Serverless: don't keep idle connections; let the database's own pooler (e.g. Neon) handle pooling.
+    db_null_pool: bool = False
 
     @property
     def is_production(self) -> bool:
         return self.env.lower() == "production"
+
+    @property
+    def sqlalchemy_url(self) -> str:
+        """Hosted Postgres gives 'postgres://' or 'postgresql://' URLs; use the psycopg 3 driver."""
+        url = self.database_url
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg://" + url[len(prefix):]
+        return url
 
     @property
     def cors_origin_list(self) -> list[str]:
